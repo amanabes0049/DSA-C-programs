@@ -1,52 +1,44 @@
 #include <iostream>
-#include <algorithm>
-#include <climits>
 using namespace std;
-
-void countingsort(int arr[],int n){
-    int freq[100000]={0};
-    int minvalue=INT_MAX,maxvalue=INT_MIN;
-    for(int i=0;i<n;i++){
-        minvalue=min(minvalue,arr[i]);
-        maxvalue=max(maxvalue,arr[i]);
-    }
-    for(int i=0;i<n;i++){
-        freq[arr[i]]++;
-    }
-    for(int i=minvalue,j=0;i<=maxvalue;i++){
-        if(freq[i]>0){
-            arr[j++]=i;
-            freq[i]--;
+void countingSort(int arr[],int n){
+    int max=arr[0];
+    for(int i=1;i<n;i++){
+        if(arr[i]>max){
+            max=arr[i];
         }
     }
+    int count[max+1]={0};
+    for(int i=0;i<n;i++){
+        count[arr[i]]++;
+    }
+    for(int i=1;i<=max;i++){
+        count[i]+=count[i-1];
+    }
+    int output[n];
+    for(int i=n-1;i>=0;i--){
+        output[count[arr[i]]-1]=arr[i];
+        count[arr[i]]--;
+    }
+    for(int i=0;i<n;i++){
+        arr[i]=output[i];
+    }
 }
-// void countingsort(int arr[],int n){
-//     int freq[100000]={0};
-//     int minvalue=INT_MAX,maxvalue=INT_MIN;
-//     for(int i=0;i<n;i++){
-//         minvalue=min(minvalue,arr[i]);
-//         maxvalue=max(maxvalue,arr[i]);
-//     }
-//     for(int i=0;i<n;i++){
-//         freq[arr[i]]++;
-//     }
-//     for(int i=minvalue,j=0;i<=maxvalue;i++){
-//         if(freq[i]>0){
-//             arr[j++]=i;
-//             freq[i]--;
-//         }
-//     }
-// }
-void printarray(int arr[],int n){
+void printArray(int arr[],int n){
     for(int i=0;i<n;i++){
         cout<<arr[i]<<" ";
     }
 }
 int main(){
-    int a[]={1,4,1,3,2,4,3,7};
-    int m=sizeof(a)/sizeof(int);
-    countingsort(a,m);
-    cout<<"Sorted array: ";
-    printarray(a,m);
+    int n;
+    cout<<"enter size of array: ";
+    cin>>n;
+    int arr[n];
+    cout<<"enter elements of array: ";
+    for(int i=0;i<n;i++){
+        cin>>arr[i];
+    }
+    countingSort(arr,n);
+    cout<<"Sorted array in ascending order: ";
+    printArray(arr,n);
     return 0;
 }
