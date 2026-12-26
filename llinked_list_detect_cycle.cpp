@@ -74,14 +74,102 @@ class List{
         cout<<"Cycle does not exist"<<endl;
         return false;
     }
+    void remove_cycle(Node* head){
+        //detect cycle
+        Node* slow=head;
+        Node* fast=head;
+        bool iscycle=false;
+        while(fast!=NULL && fast->next!=NULL){
+              slow=slow->next;
+              fast=fast->next->next;
+              if(slow==fast){
+                cout<<"Cycle exists"<<endl;
+                iscycle=true;
+                break;
+              }
+        }
+        if(!iscycle){
+            cout<<"Cycle does not exist"<<endl;
+            return;
+        }
+        slow=head;
+        if(slow==fast){ //Special case : tail->head
+            while(fast->next!=slow){
+                fast=fast->next;
+            }
+            fast->next=NULL;
+        }
+        else{
+            Node* prev=fast;
+            while(slow!=fast){
+                slow=slow->next;
+                prev=fast;
+                fast=fast->next;
+            }
+            prev->next=NULL; //remove cycle
+        }
+    }
+    Node* splitatmid(Node* head){
+        Node* slow=head;
+        Node* fast=head;
+        Node* prev=NULL;
+        while(fast!=NULL && fast->next!=NULL){
+            prev=slow;
+            slow=slow->next;
+            fast=fast->next->next;
+        }
+        if(prev!=NULL){
+            prev->next=NULL;
+        }
+        return slow;
+    }
+    Node* merge(Node* left,Node* right){
+        List ans;
+        Node* i=left;
+        Node* j=right;
+        while(i!=NULL && j!=NULL){
+            if(i->v <= j->v){
+                ans.push_back(i->v);
+                i=i->next;
+            }
+            else{
+                ans.push_back(j->v);
+                j=j->next;
+            }
+        }
+        while(i!=NULL){
+            ans.push_back(i->v);
+            i=i->next;
+        }
+        while(j!=NULL){
+            ans.push_back(j->v);
+            j=j->next;
+        }
+        return ans.head;
+    }
+    Node* mergeSort(Node* head){
+        if(head==NULL || head->next==NULL){
+            return head;
+        }
+        Node* righthead=splitatmid(head);
+        Node* left=mergeSort(head); //left head
+        Node* right=mergeSort(righthead); //right head
+
+       return merge(left,right); //head of sorted ll
+    }
 };
 int main(){
     List ll;
-    ll.push_front(4);
-    ll.push_front(3);
-    ll.push_front(2);
     ll.push_front(1);
-    ll.tail->next=ll.head;
-
-    ll.iscycle(ll.head);
+    ll.push_front(2);
+    ll.push_front(3);
+    ll.push_front(4);
+    ll.push_front(5);
+   // ll.tail->next=ll.head;
+   // ll.printll();
+    //ll.remove_cycle(ll.head);
+   // ll.iscycle(ll.head);
+   ll.printll();
+   ll.head=ll.mergeSort(ll.head);
+   ll.printll();
 }
